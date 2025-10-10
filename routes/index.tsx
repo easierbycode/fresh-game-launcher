@@ -43,11 +43,12 @@ export default function Home() {
             font-family: 'Orbitron', ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial;
           }
 
-          main { height: 70%; }
-          .controls{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+          main { height: 70%; margin: 12px; }
+          .controls{display:flex;gap:8px;flex-wrap:wrap}
           .search{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#0e1622;color:var(--ink)}
           .select{padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#0e1622;color:var(--ink)}
           .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+          .no-games-found{ opacity: .8; padding-left: 12px; }
           .card{background:#0f1622;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:140px auto}
           .thumb{background:#05080c;display:grid;place-items:center;overflow:hidden}
           .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -75,9 +76,19 @@ export default function Home() {
             bottom: 10px;
           }
 
-          .buttons button { color: #e4000f; font-variant: small-caps; }
+          .buttons button { color: #e4000f; }
 
           .buttons button + button { margin-left: 10px; }
+
+          button:hover { border-color: rgba(0, 0, 0, 0); }
+
+          :any-link {
+            text-decoration: none !important;
+          }
+
+          .buttons button, .item {
+            font-variant: all-small-caps;
+          }
 
           #logo {
             height: 55%;
@@ -111,7 +122,6 @@ export default function Home() {
           .pad h3{margin:0 0 8px 0;font-size:16px;letter-spacing:.2px}
           .list{display:grid}
           .item{padding:10px 12px;border-radius:10px;border:1px solid transparent;cursor:pointer}
-          .item:hover{background:#0e1622;border-color:var(--border)}
           .item--danger{color:#ff5b77}
           .ghost{border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:10px;padding:7px 10px}
           @media (max-width:700px){ .grid{grid-template-columns:1fr} }
@@ -228,7 +238,7 @@ export default function Home() {
     const data = await res.json();
     GAMES = Array.isArray(data.games) ? data.games : [];
   } catch (e) {
-    grid.innerHTML = '<p style="opacity:.8">Failed to load games.</p>';
+    grid.innerHTML = '<p class="no-games-found">Failed to load games.</p>';
     console.error(e);
     return;
   }
@@ -280,7 +290,7 @@ export default function Home() {
     } else {
       grid.style.removeProperty('grid-template-columns');
     }
-    grid.innerHTML = filtered.map(cardHTML).join('') || '<p style="opacity:.8">No games found.</p>';
+    grid.innerHTML = filtered.map(cardHTML).join('') || '<p class="no-games-found">No games found.</p>';
   }
 
   // Wire UI
