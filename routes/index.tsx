@@ -40,7 +40,7 @@ export default function Home() {
             background: radial-gradient(1000px 500px at 20% -10%, #1b203a 0%, transparent 60%),
                         radial-gradient(1000px 500px at 80% 110%, #1b203a 0%, transparent 60%),
                         var(--bg);
-            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            font-family: 'Orbitron', ui-sans-serif, system-ui, -apple-system, Segoe UI, Helvetica, Arial;
           }
 
           main { height: 70%; }
