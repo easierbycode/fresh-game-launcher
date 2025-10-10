@@ -5,3 +5,20 @@ export interface State {
 }
 
 export const define = createDefine<State>();
+
+// Utility constants for fresh-game-launcher
+export const BUTTON_LABELS: string[] = [
+  "A", "B", "X", "Y",
+  "L1", "R1", "L2", "R2",
+  "Select", "Start",
+  "L3", "R3",
+  "D-Pad Up", "D-Pad Down", "D-Pad Left", "D-Pad Right",
+  "Home", "Snapshot"
+];
+
+export const MAPPING_STORAGE_KEY = "gamepad_mappings";
+
+// Helper to get button name by index
+export function getButtonName(index: number): string {
+  return index < BUTTON_LABELS.length ? BUTTON_LABELS[index] : `Button ${index}`;
+}

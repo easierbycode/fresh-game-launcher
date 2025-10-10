@@ -1,17 +1,19 @@
-import { define } from "../utils.ts";
+// ❌ wrong
+// import { AppProps } from "@fresh/core/server";
 
-export default define.page(function App({ Component, state }) {
+// ✅ Fresh 2
+import type { AppProps } from "fresh";            // or: from "@fresh/core"
+import { Partial } from "fresh/runtime";          // or: from "@fresh/core/runtime"
+
+export default function App({ Component }: AppProps) {
   return (
-    <html>
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{state.title ?? "with-fresh"}</title>
-        <link rel="stylesheet" href="/styles.css" />
-      </head>
+    <html f-client-nav>
+      <head />
       <body>
-        <Component />
+        <Partial name="app">
+          <Component />
+        </Partial>
       </body>
     </html>
   );
-});
+}
