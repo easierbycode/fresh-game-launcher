@@ -1,7 +1,7 @@
 // routes/index.tsx
 import { Head } from "fresh/runtime";
 
-type GameMeta = {
+type GameEntry = {
   id: string;
   title: string;
   description?: string;
@@ -202,7 +202,7 @@ export default function Home() {
   const gmenu = document.getElementById('gmenu');
   let gameForMenu = null;
 
-  /** @type {${"GameMeta"}[]} */
+  /** @type {${"GameEntry"}[]} */
   let GAMES = [];
   try {
     const res = await fetch('/api/games', { headers: { accept: 'application/json' }});
