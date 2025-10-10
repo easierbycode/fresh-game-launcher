@@ -154,7 +154,6 @@ export default function Home() {
           <div class="buttons">
             <button id="add-zip">Add Game (ZIP)</button>
             <button id="add-github">Add Game (GitHub)</button>
-            <button id="add-url">Add Game (URL)</button>
           </div>
           <div class="box">
             <div class="line"></div>
@@ -185,6 +184,24 @@ export default function Home() {
             <button class="item" data-gm="update">Update Game</button>
             <button class="item item--danger" data-gm="delete">Delete Game</button>
             <button class="item ghost" data-gm="cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      {/* Add Game (ZIP) Overlay */}
+      <div id="add-zip-menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="addZipTitle">
+        <div class="pad">
+          <h3 id="addZipTitle">Add Game (ZIP)</h3>
+          <div class="list">
+            <button class="item" data-zip="local">
+              <div>📁 Choose Local File</div>
+              <div style="font-size:11px;opacity:.7;margin-top:4px">Upload a ZIP file from your computer</div>
+            </button>
+            <button class="item" data-zip="url">
+              <div>🔗 Enter URL</div>
+              <div style="font-size:11px;opacity:.7;margin-top:4px">Download ZIP from a URL</div>
+            </button>
+            <button class="item ghost" data-zip="cancel">Cancel</button>
           </div>
         </div>
       </div>
@@ -304,13 +321,46 @@ export default function Home() {
     gmenu.removeAttribute('open');
   });
 
-  // Bottom bar buttons (IDs exactly as requested)
-  document.getElementById('add-zip')?.addEventListener('click', ()=> alert('Add Game (ZIP)'));
-  document.getElementById('add-github')?.addEventListener('click', ()=> alert('Add Game (GitHub)'));
-  document.getElementById('add-url')?.addEventListener('click', ()=> {
-    const url = prompt('Game URL:');
-    if (url) alert('Add Game (URL): '+url);
+  // Add ZIP Menu
+  const addZipMenu = document.getElementById('add-zip-menu');
+  
+  document.getElementById('add-zip')?.addEventListener('click', ()=> {
+    addZipMenu?.setAttribute('open','');
   });
+  
+  addZipMenu?.addEventListener('click', (e)=>{
+    const el = e.target.closest('[data-zip]');
+    if (!el) { if (e.target===addZipMenu) addZipMenu.removeAttribute('open'); return; }
+    const what = el.getAttribute('data-zip');
+    
+    if (what==='local') {
+      // Create a temporary file input
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.zip';
+      input.onchange = (e) => {
+        const file = e.target?.files?.[0];
+        if (file) {
+          alert('Selected local file: ' + file.name + '\\nSize: ' + (file.size / 1024 / 1024).toFixed(2) + ' MB');
+          // TODO: Upload and process the file
+        }
+      };
+      input.click();
+    }
+    
+    if (what==='url') {
+      const url = prompt('Enter ZIP file URL:');
+      if (url) {
+        alert('Add Game from URL: ' + url);
+        // TODO: Download and process the ZIP from URL
+      }
+    }
+    
+    addZipMenu.removeAttribute('open');
+  });
+  
+  // Bottom bar button - GitHub
+  document.getElementById('add-github')?.addEventListener('click', ()=> alert('Add Game (GitHub)'));
 
   render();
 })();
