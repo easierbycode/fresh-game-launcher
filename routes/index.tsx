@@ -21,37 +21,32 @@ export default function Home() {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <style>{`
           :root {
-            --bg: #0c1118; --panel:#101722; --ink:#d9e7ff; --muted:#a1b2c7;
-            --focus:#49c2ff; --accent:#00ffa7; --danger:#ff5b77; --border:#1f2a39;
+            --bg: #0d0f1a;
+            --fg: #e9ecf1;
+            --accent: #4ecdc4;
+            --muted: #8892b0;
+            --card: #020525;
+            --nintendo-red: #e4000f;
           }
-          *{box-sizing:border-box}
-          html,body{height:100%}
-          body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,Arial}
-          a{color:inherit;text-decoration:none}
-          button{font:inherit}
+          * { box-sizing: border-box; }
+          html, body { height: 100%; }
+          body {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            min-width: 570px;
+            min-height: 570px;
+            color: var(--fg);
+            background: radial-gradient(1000px 500px at 20% -10%, #1b203a 0%, transparent 60%),
+                        radial-gradient(1000px 500px at 80% 110%, #1b203a 0%, transparent 60%),
+                        var(--bg);
+            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+          }
 
-          /* --- App Shell --- */
-          .bar{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#111827 0%, #0c1118 100%);
-               border-bottom:1px solid var(--border); box-shadow:0 8px 24px rgba(0,0,0,.25)}
-          .wrap{max-width:1100px;margin:0 auto;padding:14px 16px}
-          .brand{display:flex;align-items:center;gap:10px}
-          .logo{width:26px;height:26px;border-radius:6px;background:
-                conic-gradient(from 210deg,#49c2ff, #00ffa7 40%, #49c2ff 80%, #00ffa7)}
-          .title{font-weight:800;letter-spacing:.3px}
-
-          .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-          .btn{padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#0e1622;color:var(--ink);
-               transition:transform .1s ease, box-shadow .1s ease}
-          .btn:hover{box-shadow:0 6px 18px rgba(0,0,0,.25)}
-          .btn:active{transform:translateY(1px)}
-          .btn--zip::before{content:"🗜️ ";} .btn--gh::before{content:"  ";} .btn--url::before{content:"🔗 ";}
-
-          .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+          main { height: 70%; }
+          .controls{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
           .search{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#0e1622;color:var(--ink)}
           .select{padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:#0e1622;color:var(--ink)}
-
-          /* --- Grid --- */
-          main{max-width:1100px;margin:16px auto;padding:0 16px}
           .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
           .card{background:#0f1622;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:140px auto}
           .thumb{background:#05080c;display:grid;place-items:center;overflow:hidden}
@@ -64,10 +59,50 @@ export default function Home() {
           .tag{font-size:11px;color:var(--muted);border:1px solid var(--border);padding:2px 6px;border-radius:999px}
           .play{background:linear-gradient(135deg,#49c2ff,#00ffa7);border:0;border-radius:10px;padding:7px 10px;color:#061018;font-weight:900}
           .kebab{background:transparent;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
-
           .status{color:var(--muted);text-align:center;margin:18px 0}
 
-          /* --- Overlays (OSD + Game Menu) --- */
+          /* ====== Bottom .bar ====== */
+          .bar {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+          }
+          
+          .buttons {
+            position: absolute;
+            right: 170px;
+            bottom: 10px;
+          }
+
+          .buttons button + button { margin-left: 10px; }
+
+          #logo {
+            height: 55%;
+            image-rendering: pixelated;
+            margin-top: 20px;
+            margin-left: 60px;
+            filter: saturate(3.5);
+          }
+
+          .box {
+            background-color: #2f2f2f;
+            height: 100%;
+            width: 100px;
+            overflow-y: hidden;
+            position: absolute;
+            right: 60px;
+            top: 0;
+          }
+
+          .box > .line {
+            background-color: #56595a;
+            height: 6px;
+            margin: 4px auto 0;
+            width: 92px;
+          }
+
+          /* Overlays (OSD & Game Menu) */
           .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:50}
           .overlay[open]{display:flex}
           .pad{background:#0f1622;border:1px solid var(--border);border-radius:14px;min-width:280px;max-width:420px;padding:14px}
@@ -75,60 +110,67 @@ export default function Home() {
           .list{display:grid}
           .item{padding:10px 12px;border-radius:10px;border:1px solid transparent;cursor:pointer}
           .item:hover{background:#0e1622;border-color:var(--border)}
-          .item--danger{color:var(--danger)}
-          .closebar{margin-top:10px;display:flex;justify-content:flex-end}
+          .item--danger{color:#ff5b77}
           .ghost{border:1px solid var(--border);background:transparent;color:var(--ink);border-radius:10px;padding:7px 10px}
-
-          footer{color:var(--muted);text-align:center;padding:28px 16px 38px}
           @media (max-width:700px){ .grid{grid-template-columns:1fr} }
         `}</style>
       </Head>
 
-      <div class="bar">
-        <div class="wrap">
-          <div class="brand">
-            <div class="logo" aria-hidden="true"></div>
-            <div class="title">CodeMonkey Games Launcher</div>
-          </div>
-
-          <div class="actions">
-            <button class="btn btn--zip"   id="btnZip">Add Game (ZIP)</button>
-            <button class="btn btn--gh"    id="btnGh">Add Game (GitHub)</button>
-            <button class="btn btn--url"   id="btnUrl">Add Game (URL)</button>
-          </div>
-
-          <div class="controls">
-            <input id="q" class="search" type="search" placeholder="Search games…" />
-            <select id="sort" class="select">
-              <option value="updated">Recently updated</option>
-              <option value="az">A → Z</option>
-              <option value="za">Z → A</option>
-            </select>
-            <select id="view" class="select">
-              <option value="grid">Grid</option>
-              <option value="list">List</option>
-            </select>
-            <button class="btn" id="btnOSD" title="Open OSD (Esc)">OSD</button>
-          </div>
-        </div>
-      </div>
-
       <main>
+        {/* OPTIONAL: controls up top */}
+        <div class="controls">
+          <input id="q" class="search" type="search" placeholder="Search games…" />
+          <select id="sort" class="select">
+            <option value="updated">Recently updated</option>
+            <option value="az">A → Z</option>
+            <option value="za">Z → A</option>
+          </select>
+          <select id="view" class="select">
+            <option value="grid">Grid</option>
+            <option value="list">List</option>
+          </select>
+        </div>
+
         <div id="grid" class="grid" aria-live="polite"></div>
         <div class="status"><span id="count">0</span> games</div>
       </main>
+
+      {/* ====== BAR moved below <main> with the exact UI ====== */}
+      <div class="bar">
+        <div style="background-color: #D5D5D8; height: 12%; position: relative;">
+          <img src="https://raw.githubusercontent.com/easierbycode/nes/master/nes-logo.png" id="logo" alt="NES" />
+          <div class="box"></div>
+        </div>
+
+        <div style="background-color: #88848B; height: 3%; position: relative;">
+          <div class="box">
+            <div class="line"></div>
+          </div>
+        </div>
+
+        <div style="background-color: #88848B; height: 3%; position: relative;">
+          <div class="buttons">
+            <button id="add-zip">Add Game (ZIP)</button>
+            <button id="add-github">Add Game (GitHub)</button>
+            <button id="add-url">Add Game (URL)</button>
+          </div>
+          <div class="box">
+            <div class="line"></div>
+          </div>
+        </div>
+      </div>
 
       {/* OSD Overlay */}
       <div id="osd" class="overlay" role="dialog" aria-modal="true" aria-labelledby="osdTitle">
         <div class="pad">
           <h3 id="osdTitle">OSD</h3>
           <div class="list">
-            <button class="item"          data-osd="capture">Capture thumbnail.png</button>
-            <button class="item"          data-osd="layout">Controller Layout</button>
-            <button class="item"          data-osd="clear">Clear Local Storage</button>
-            <button class="item"          data-osd="reload">Reload</button>
-            <button class="item"          data-osd="exit">Exit game</button>
-            <button class="item ghost"    data-osd="cancel">Cancel</button>
+            <button class="item" data-osd="capture">Capture thumbnail.png</button>
+            <button class="item" data-osd="layout">Controller Layout</button>
+            <button class="item" data-osd="clear">Clear Local Storage</button>
+            <button class="item" data-osd="reload">Reload</button>
+            <button class="item" data-osd="exit">Exit game</button>
+            <button class="item ghost" data-osd="cancel">Cancel</button>
           </div>
         </div>
       </div>
@@ -138,17 +180,14 @@ export default function Home() {
         <div class="pad">
           <h3 id="gmTitle">Game Menu</h3>
           <div class="list">
-            <button class="item"          data-gm="update">Update Game</button>
+            <button class="item" data-gm="update">Update Game</button>
             <button class="item item--danger" data-gm="delete">Delete Game</button>
-            <button class="item ghost"    data-gm="cancel">Cancel</button>
+            <button class="item ghost" data-gm="cancel">Cancel</button>
           </div>
         </div>
       </div>
 
-      <footer>
-        Powered by /api/games
-      </footer>
-
+      {/* Client script */}
       <script
         dangerouslySetInnerHTML={{
           __html: `
@@ -240,11 +279,9 @@ export default function Home() {
   });
 
   // OSD
-  document.getElementById('btnOSD').addEventListener('click',()=> osd.setAttribute('open',''));
   document.addEventListener('keydown', (e)=>{
     if (e.key==='Escape') osd.hasAttribute('open') ? osd.removeAttribute('open') : osd.setAttribute('open','');
   });
-
   osd.addEventListener('click', (e)=>{
     const el = e.target.closest('[data-osd]');
     if (!el) { if (e.target===osd) osd.removeAttribute('open'); return; }
@@ -254,9 +291,8 @@ export default function Home() {
     if (what==='clear')   { localStorage.clear(); alert('Local storage cleared'); }
     if (what==='reload')  location.reload();
     if (what==='exit')    history.back();
-    osd.removeAttribute('open'); // cancel or any action closes
+    osd.removeAttribute('open');
   });
-
   gmenu.addEventListener('click', (e)=>{
     const el = e.target.closest('[data-gm]');
     if (!el) { if (e.target===gmenu) gmenu.removeAttribute('open'); return; }
@@ -266,10 +302,10 @@ export default function Home() {
     gmenu.removeAttribute('open');
   });
 
-  // Top buttons (stubs)
-  document.getElementById('btnZip').addEventListener('click', ()=> alert('Add Game (ZIP)'));
-  document.getElementById('btnGh').addEventListener('click',  ()=> alert('Add Game (GitHub)'));
-  document.getElementById('btnUrl').addEventListener('click', ()=> {
+  // Bottom bar buttons (IDs exactly as requested)
+  document.getElementById('add-zip')?.addEventListener('click', ()=> alert('Add Game (ZIP)'));
+  document.getElementById('add-github')?.addEventListener('click', ()=> alert('Add Game (GitHub)'));
+  document.getElementById('add-url')?.addEventListener('click', ()=> {
     const url = prompt('Game URL:');
     if (url) alert('Add Game (URL): '+url);
   });
