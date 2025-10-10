@@ -75,6 +75,8 @@ export default function Home() {
             bottom: 10px;
           }
 
+          .buttons button { color: #e4000f; font-variant: small-caps; }
+
           .buttons button + button { margin-left: 10px; }
 
           #logo {
