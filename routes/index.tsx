@@ -370,7 +370,38 @@ export default function Home() {
   });
   
   // Bottom bar button - GitHub
-  document.getElementById('add-github')?.addEventListener('click', ()=> alert('Add Game (GitHub)'));
+  document.getElementById('add-github')?.addEventListener('click', async () => {
+    const repo = prompt('GitHub repo URL (e.g., https://github.com/user/repo):');
+    if (!repo) return;
+    const branch = prompt('Branch (default: main):', 'main') || 'main';
+    const subdir = prompt('Game location: root, dist, or docs?', 'root') || 'root';
+    const name = prompt('Game name (optional):', '') || undefined;
+    try {
+      const formData = new FormData();
+      formData.append('repo', repo);
+      formData.append('branch', branch);
+      formData.append('subdir', subdir);
+      if (name) {
+        formData.append('name', name);
+      }
+
+      const res = await fetch('/api/add-game/from-github', {
+        method: 'POST',
+        body: formData,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        alert('Game added successfully with ID: ' + data.id);
+        // Optionally reload or update the UI
+        location.reload(); // Reload to fetch new games
+      } else {
+        const errData = await res.json();
+        alert('Failed to add game: ' + (errData.error || 'Unknown error'));
+      }
+    } catch (err) {
+      alert('Network error: ' + err.message);
+    }
+  });
 
   render();
 })();

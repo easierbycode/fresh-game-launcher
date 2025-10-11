@@ -120,14 +120,14 @@ async function discoverGames(): Promise<GameEntry[]> {
 }
 
 export const handler: Handlers = {
-  async GET(_req) {
+  async GET(ctx) {
     try {
       const list = await discoverGames();
       return new Response(JSON.stringify({ games: list }), {
         headers: {
           "content-type": "application/json; charset=utf-8",
           // If you need CORS for external callers, uncomment:
-          // "access-control-allow-origin": "*",
+          "access-control-allow-origin": "*",
         },
       });
     } catch (err) {

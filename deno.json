@@ -2,7 +2,7 @@
   "nodeModulesDir": "auto",
   "tasks": {
     "check": "deno fmt --check . && deno lint . && deno check",
-    "dev": "vite",
+    "dev": "deno run -A --unstable-net npm:vite",
     "build": "vite build",
     "preview": "deno serve -A _fresh/server.js",
     "start": "deno serve -A _fresh/server.js",
@@ -11,12 +11,15 @@
   "lint": { "rules": { "tags": ["fresh", "recommended"] } },
   "exclude": ["**/_fresh/*"],
   "imports": {
+    "@std/cli": "jsr:@std/cli@^1.0.23",
+    "@std/fs": "jsr:@std/fs@^1.0.19",
+    "@std/path": "jsr:@std/path@^1.1.2",
     "fresh": "jsr:@fresh/core",
     "@fresh/plugin-vite": "jsr:@fresh/plugin-vite",
     "vite": "npm:vite",
     "preact": "npm:preact",
-    "@preact/signals": "npm:@preact/signals"
-    /* Remove the old "preact/" -> esm.sh mapping to avoid conflicts */
+    "@preact/signals": "npm:@preact/signals",
+    "std/": "https://deno.land/std@0.224.0/"
   },
   "compilerOptions": {
     "lib": ["dom", "dom.asynciterable", "dom.iterable", "deno.ns"],
