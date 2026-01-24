@@ -130,24 +130,9 @@ export default function Home() {
       </Head>
 
       <main>
-        {/* OPTIONAL: controls up top */}
-        <div class="controls">
-          <input id="q" class="search" type="search" placeholder="Search games…" />
-          <select id="sort" class="select">
-            <option value="updated">Recently updated</option>
-            <option value="az">A → Z</option>
-            <option value="za">Z → A</option>
-          </select>
-          <select id="view" class="select">
-            <option value="grid">Grid</option>
-            <option value="list">List</option>
-          </select>
-        </div>
-
         <div id="grid" class="grid" aria-live="polite">
           <PublicGameList />
         </div>
-        <div class="status"><span id="count">0</span> games</div>
       </main>
 
       {/* ====== BAR moved below <main> with the exact UI ====== */}
@@ -224,91 +209,9 @@ export default function Home() {
         dangerouslySetInnerHTML={{
           __html: `
 (async () => {
-  const grid = document.getElementById('grid');
-  const qInput = document.getElementById('q');
-  const sortSel = document.getElementById('sort');
-  const viewSel = document.getElementById('view');
-  const countEl = document.getElementById('count');
-
   const osd = document.getElementById('osd');
   const gmenu = document.getElementById('gmenu');
   let gameForMenu = null;
-
-  /** @type {${"GameEntry"}[]} */
-  let GAMES = [];
-  try {
-    const res = await fetch('/api/games', { headers: { accept: 'application/json' }});
-    const data = await res.json();
-    GAMES = Array.isArray(data.games) ? data.games : [];
-  } catch (e) {
-    grid.innerHTML = '<p class="no-games-found">Failed to load games.</p>';
-    console.error(e);
-    return;
-  }
-
-  function norm(s=''){ return s.toLowerCase(); }
-  function match(game, q){
-    if (!q) return true;
-    const hay = [game.title, game.description, game.author, game.version, ...(game.tags||[])].filter(Boolean).join(' ').toLowerCase();
-    return hay.includes(q);
-  }
-  function sortGames(list){
-    const mode = sortSel.value;
-    if (mode==='az') return list.sort((a,b)=>a.title.localeCompare(b.title));
-    if (mode==='za') return list.sort((a,b)=>b.title.localeCompare(a.title));
-    return list.sort((a,b)=> (Date.parse(b.updatedAt||'0') - Date.parse(a.updatedAt||'0')));
-  }
-
-  function cardHTML(g){
-    const to = g.url || \`/games/\${g.id}/\`;
-    const thumb = g.cover ? \`<img alt="" loading="lazy" src="\${g.cover}">\` : \`<div style="opacity:.6;font-size:12px">No Cover</div>\`;
-    const ver = g.version ? \`<span title="Version" style="opacity:.75">v\${g.version}</span>\` : '';
-    const when = g.updatedAt ? new Date(g.updatedAt).toLocaleDateString() : '';
-    const tags = (g.tags||[]).slice(0,4).map(t=>\`<span class="tag">\${t}</span>\`).join('');
-    return \`
-      <article class="card" data-id="\${g.id}">
-        <a class="thumb" href="\${to}" aria-label="Open \${g.title}">\${thumb}</a>
-        <div class="meta">
-          <div class="row">
-            <div class="name" title="\${g.title}">\${g.title}</div>
-            <button class="kebab" title="Game Menu" data-kebab="\${g.id}">⋮</button>
-          </div>
-          <div class="desc">\${(g.description||'').slice(0,96)}</div>
-          <div class="tags">\${tags}</div>
-          <div class="row" style="color:#a1b2c7;font-size:12px">
-            <div>\${ver} \${when ? '• '+when : ''}</div>
-            <a class="play" href="\${to}">Play</a>
-          </div>
-        </div>
-      </article>\`;
-  }
-
-  function render(){
-    const q = norm(qInput.value);
-    const filtered = sortGames(GAMES.filter(g=>match(g,q)));
-    countEl.textContent = String(filtered.length);
-
-    if (viewSel.value==='list') {
-      grid.style.gridTemplateColumns = '1fr';
-    } else {
-      grid.style.removeProperty('grid-template-columns');
-    }
-    grid.innerHTML = filtered.map(cardHTML).join('') || '<p class="no-games-found">No games found.</p>';
-  }
-
-  // Wire UI
-  qInput.addEventListener('input', render);
-  sortSel.addEventListener('change', render);
-  viewSel.addEventListener('change', render);
-
-  // Game Menu open
-  grid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-kebab]');
-    if (!btn) return;
-    const id = btn.getAttribute('data-kebab');
-    gameForMenu = GAMES.find(g=>g.id===id) || null;
-    gmenu.setAttribute('open','');
-  });
 
   // OSD
   document.addEventListener('keydown', (e)=>{
@@ -336,16 +239,16 @@ export default function Home() {
 
   // Add ZIP Menu
   const addZipMenu = document.getElementById('add-zip-menu');
-  
+
   document.getElementById('add-zip')?.addEventListener('click', ()=> {
     addZipMenu?.setAttribute('open','');
   });
-  
+
   addZipMenu?.addEventListener('click', (e)=>{
     const el = e.target.closest('[data-zip]');
     if (!el) { if (e.target===addZipMenu) addZipMenu.removeAttribute('open'); return; }
     const what = el.getAttribute('data-zip');
-    
+
     if (what==='local') {
       // Create a temporary file input
       const input = document.createElement('input');
@@ -360,7 +263,7 @@ export default function Home() {
       };
       input.click();
     }
-    
+
     if (what==='url') {
       const url = prompt('Enter ZIP file URL:');
       if (url) {
@@ -368,10 +271,10 @@ export default function Home() {
         // TODO: Download and process the ZIP from URL
       }
     }
-    
+
     addZipMenu.removeAttribute('open');
   });
-  
+
   // Bottom bar button - GitHub
   document.getElementById('add-github')?.addEventListener('click', async () => {
     const repo = prompt('GitHub repo URL (e.g., https://github.com/user/repo):');
@@ -405,8 +308,6 @@ export default function Home() {
       alert('Network error: ' + err.message);
     }
   });
-
-  render();
 })();
           `,
         }}
