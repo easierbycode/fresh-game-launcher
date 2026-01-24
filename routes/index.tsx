@@ -1,6 +1,6 @@
 // routes/index.tsx
 import { Head } from "fresh/runtime";
-import PublicGameMenu from "../islands/PublicGameMenu.tsx";
+import PublicGameList from "../islands/PublicGameList.tsx";
 
 type GameEntry = {
   id: string;
@@ -145,7 +145,7 @@ export default function Home() {
         </div>
 
         <div id="grid" class="grid" aria-live="polite">
-          <PublicGameMenu />
+          <PublicGameList />
         </div>
         <div class="status"><span id="count">0</span> games</div>
       </main>
